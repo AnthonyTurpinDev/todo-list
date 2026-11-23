@@ -1,0 +1,20 @@
+{
+  "name": "front-end",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "clean": "rimraf dist/",
+    "copy": "copyfiles -u 1 src/**/*.{html,css} dist/",
+    "build": "npm run clean && tsc && npm run copy",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "copyfiles": "^2.4.1",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,21 @@
+/* Petit écran (téléphone) */
+@media (max-width: 600px) {
+  body {
+    padding: 15px;
+  }
+
+  #head,
+  #content {
+    width: 100%;
+  }
+
+  #tab {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  #add {
+    width: 100%;
+    margin-left: 0;
+  }
+}

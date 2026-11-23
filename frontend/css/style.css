@@ -1,0 +1,103 @@
+/* Variables de couleurs (facile à modifier en un seul endroit) */
+:root {
+  --fond-page: #0b0b0e;
+  --fond-boite: #15151b;
+  --fond-champ: #0b0b0e;
+  --texte-principal: #ffffff;
+  --bordure-principale: #2b2b36;
+  --couleur-accent: #6366f1;
+  --couleur-accent-survol: #4f46e5;
+  --couleur-erreur: #ef4444;
+  --couleur-terminee: #10b981;
+}
+
+/* Couleur de fond et texte de toute la page */
+body {
+  background-color: var(--fond-page);
+  color: var(--texte-principal);
+  font-family: "Inter", Arial, sans-serif;
+  margin: 0;
+  padding: 40px;
+}
+
+/* Titre */
+#head {
+  width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#head h1 {
+  font-size: 28px;
+  color: var(--texte-principal);
+}
+
+/* Boîte de la to-do list */
+#content {
+  width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#To-do {
+  background-color: var(--fond-boite);
+  border: 1px solid var(--bordure-principale);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+/* Champ pour écrire la tâche */
+#tab {
+  width: 340px;
+  padding: 10px;
+  background-color: var(--fond-champ);
+  color: var(--texte-principal);
+  border: 1px solid var(--bordure-principale);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* Bouton add */
+#add {
+  width: 90px;
+  padding: 10px;
+  margin-left: 8px;
+  background-color: var(--couleur-accent);
+  color: var(--texte-principal);
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#add:hover {
+  background-color: var(--couleur-accent-survol);
+}
+
+/* Message d'erreur */
+#error {
+  color: var(--couleur-erreur);
+  font-size: 13px;
+}
+
+/* Liste des tâches */
+#list {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
+}
+
+#list li {
+  background-color: var(--fond-champ);
+  border: 1px solid var(--bordure-principale);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+/* Tâche terminée */
+#list li.done {
+  text-decoration: line-through;
+  color: var(--couleur-terminee);
+}
