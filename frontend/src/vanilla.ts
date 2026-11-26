@@ -50,7 +50,7 @@ async function loadTodos(): Promise<void> {
     }
 }
 
-
+/* Ajouter une tache */
 button?.addEventListener('click', async () => {
     if (!tab || !list) return;
 

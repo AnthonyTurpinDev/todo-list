@@ -1,4 +1,4 @@
-/* Variables de couleurs (facile à modifier en un seul endroit) */
+/* Variables de couleurs */
 :root {
   --fond-page: #0b0b0e;
   --fond-boite: #15151b;
@@ -11,7 +11,7 @@
   --couleur-terminee: #10b981;
 }
 
-/* Couleur de fond et texte de toute la page */
+
 body {
   background-color: var(--fond-page);
   color: var(--texte-principal);
