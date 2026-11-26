@@ -36,3 +36,4 @@ export async function updateTodos(id: number, title: string) {
 export async function deleteTodos(id: number) {
   const [result] = await db.query("DELETE FROM todos WHERE id = ?", [id]);
   return result;
+}
