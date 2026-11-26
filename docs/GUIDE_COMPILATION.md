@@ -79,6 +79,123 @@ Un tableau avec un nombre = la connexion marche.
 
 > **Attention :** le fichier `my_e-todo.sql` ne s'importe qu'**une seule fois**. Une deuxième importation donne `ERROR 1050: Table 'todos' already exists`. Ce n'est pas grave, la base est déjà prête.
 
+### 3.5 Le schéma SQL
+
+Voici la partie « structure » du fichier `my_e-todo.sql` :
+
+```sql
+CREATE DATABASE IF NOT EXISTS todo;
+
+USE todo;
+
+CREATE TABLE todos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL
+);
+```
+
+Ligne par ligne :
+
+| Instruction | Rôle |
+|---|---|
+| `CREATE DATABASE IF NOT EXISTS todo;` | crée la base `todo`, sans erreur si elle existe déjà |
+| `USE todo;` | sélectionne cette base : les commandes suivantes s'y appliquent |
+| `id INT AUTO_INCREMENT PRIMARY KEY` | identifiant unique, rempli automatiquement (1, 2, 3...) |
+| `title VARCHAR(255) NOT NULL` | texte de 255 caractères maximum, obligatoire |
+
+Deux remarques :
+
+- `AUTO_INCREMENT` **ne réutilise jamais** un id supprimé. Si tu supprimes la tâche 18, la suivante aura l'id 19. Ne suppose donc jamais que les ids se suivent.
+- `CREATE TABLE todos` n'a pas de `IF NOT EXISTS` : c'est pour ça que la deuxième importation échoue (erreur 1050).
+
+### 3.6 Les requêtes SQL (CRUD)
+
+Ton fichier contient aussi des requêtes (lignes 11 à 29). Voici les versions qui fonctionnent, une par opération. Ce sont les mêmes requêtes que ton API envoie.
+
+**Lire toutes les tâches**
+
+```sql
+SELECT * FROM todos;
+```
+
+**Lire une tâche**
+
+```sql
+SELECT * FROM todos WHERE id = 1;
+```
+
+**Créer une tâche**
+
+```sql
+INSERT INTO todos (title) VALUES ('Apprendre a coder');
+```
+
+**Modifier une tâche**
+
+```sql
+UPDATE todos SET title = 'Nouveau titre' WHERE id = 2;
+```
+
+**Supprimer une tâche**
+
+```sql
+DELETE FROM todos WHERE id = 3;
+```
+
+> **Deux erreurs à corriger dans ton fichier `my_e-todo.sql` :**
+>
+> 1. `INSER INTO` doit s'écrire `INSERT INTO` (il manque un `T`).
+> 2. `SET title = TRUE` n'a pas de sens : un titre est du **texte**, comme `SET title = 'Nouveau titre'`.
+>
+> Tant que ces deux erreurs sont dans le fichier, l'importation s'arrête à la ligne de `INSER`.
+
+> **Danger :** `UPDATE` et `DELETE` **sans `WHERE`** modifient ou suppriment **toutes** les lignes de la table. Écris toujours le `WHERE`, et vérifie-le avec un `SELECT` avant.
+
+### 3.7 Exécuter une requête
+
+Dans le terminal, avec `-e` (pratique pour un test rapide) :
+
+```bash
+sudo mysql -e "USE todo; SELECT * FROM todos;"
+```
+
+Dans le client MySQL (plusieurs requêtes à la suite) :
+
+```bash
+sudo mysql
+```
+
+```sql
+USE todo;
+SELECT * FROM todos;
+exit
+```
+
+> Une commande SQL tapée directement dans le terminal donne `commande introuvable`. Elle se tape dans le prompt `mysql>`, ou après `-e`.
+
+### 3.8 Commandes utiles pour inspecter la base
+
+```sql
+SHOW DATABASES;          -- toutes les bases
+USE todo;                -- choisir la base
+SHOW TABLES;             -- les tables de la base
+DESCRIBE todos;          -- les colonnes de la table
+SELECT COUNT(*) FROM todos;   -- combien de tâches
+```
+
+`DESCRIBE todos;` affiche pour chaque colonne le type, si elle accepte `NULL` (`YES`) ou non (`NO`), la clé et la valeur par défaut.
+
+### 3.9 Repartir de zéro (phase de conception seulement)
+
+Pour supprimer la base et la recréer :
+
+```bash
+sudo mysql -e "DROP DATABASE IF EXISTS todo;"
+sudo mysql < my_e-todo.sql
+```
+
+`DROP DATABASE` **efface toutes les données**. Ne le mets jamais dans le fichier `my_e-todo.sql` : il est livré à d'autres personnes.
+
 ---
 
 ## 4. Compiler et lancer le back-end
@@ -119,7 +236,7 @@ Laisse ce terminal ouvert. Pour arrêter le serveur : `Ctrl+C`.
 ### 4.4 Tester l'API (Terminal 2)
 
 ```bash
-curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todo
+curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todos
 ```
 
 Attendu : `[]` (ou la liste de tes tâches) et `[HTTP 200]`.
@@ -127,7 +244,7 @@ Attendu : `[]` (ou la liste de tes tâches) et `[HTTP 200]`.
 Créer une tâche de test :
 
 ```bash
-curl -s -w "\n[HTTP %{http_code}]\n" -X POST http://localhost:3000/todo \
+curl -s -w "\n[HTTP %{http_code}]\n" -X POST http://localhost:3000/todos \
   -H "Content-Type: application/json" -d '{"title":"ma premiere tache"}'
 ```
 
@@ -170,12 +287,12 @@ SERVER_PID=$!
 sleep 2
 kill -0 $SERVER_PID 2>/dev/null && echo "serveur en vie" || { echo "serveur arrete :"; cat /tmp/server.log; }
 echo "--- GET :"
-curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todo
+curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todos
 echo "--- POST :"
-curl -s -w "\n[HTTP %{http_code}]\n" -X POST http://localhost:3000/todo \
+curl -s -w "\n[HTTP %{http_code}]\n" -X POST http://localhost:3000/todos \
   -H "Content-Type: application/json" -d '{"title":"verif_auto"}'
 echo "--- GET apres POST :"
-curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todo
+curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:3000/todos
 echo "--- log serveur :"; cat /tmp/server.log
 kill $SERVER_PID 2>/dev/null
 wait $SERVER_PID 2>/dev/null
@@ -227,7 +344,7 @@ Si une compilation échoue dans le clone, un fichier manque dans ton dépôt.
 ### `ERR_CONNECTION_REFUSED` dans la console du navigateur
 
 **Cause :** aucun serveur n'écoute sur le port 3000. Ce n'est pas un bug de code.
-**Solution :** lance le serveur (étape 4.3). Vérifie avec `curl http://localhost:3000/todo`.
+**Solution :** lance le serveur (étape 4.3). Vérifie avec `curl http://localhost:3000/todos`.
 
 ### `Failed to fetch`
 
@@ -329,6 +446,6 @@ node dist/index.js
 | Compiler le back | `npx tsc` | `backend/` |
 | Lancer le serveur | `node dist/index.js` | `backend/` |
 | Compiler le front | `npx tsc` | `frontend/` |
-| Tester l'API | `curl http://localhost:3000/todo` | n'importe où |
+| Tester l'API | `curl http://localhost:3000/todos` | n'importe où |
 | Voir qui utilise le port | `ss -ltnp \| grep 3000` | n'importe où |
 | Arrêter le serveur | `Ctrl+C` | Terminal 1 |

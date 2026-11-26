@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/todo";
+const API_URL = "http://localhost:3000/todos";
 
 interface Todo {
   id: number;
