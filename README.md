@@ -1,43 +1,67 @@
-# My_eTodos
+# todo-list
 
-A small to-do list application: a TypeScript front-end, an Express API and a MySQL database.
+Application de liste de tâches : front TypeScript, API REST Express, base de données MySQL.
 
-> **Status: work in progress.** Tasks can be listed, created, updated and deleted.
-> User accounts, authentication and the React front-end are not implemented yet.
+**Version actuelle : v1.0.0** · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-## Project structure
+<!-- Ajouter ici une capture d'écran quand elle existe :
+![Aperçu de l'application](docs/screenshot.png)
+-->
+
+## Fonctionnalités
+
+- Afficher la liste des tâches
+- Ajouter une tâche
+- Supprimer une tâche
+- API : lecture, création, modification et suppression de tâches
+
+La modification d'une tâche est disponible dans l'API, pas encore dans l'interface.
+
+## Stack
+
+| Couche | Technologies |
+|---|---|
+| Front-end | TypeScript (sans framework), HTML, CSS |
+| Back-end | Node.js, Express, TypeScript |
+| Base de données | MySQL 8 ou MariaDB (driver `mysql2`) |
+
+## Prérequis
+
+- Node.js 18 ou plus récent, et npm
+- MySQL 8 ou MariaDB
+
+## Structure du projet
 
 ```
-My_eTodos/
-|-- my_e-todo.sql     # database schema
-|-- backend/          # Express API (TypeScript)
-|   `-- src/
-|       |-- index.ts      # entry point
-|       |-- route/todo.ts # routes
-|       `-- BD/bd.ts      # database connection and queries
-`-- frontend/         # web page (TypeScript, no framework)
-    |-- index.html
-    |-- css/
-    `-- src/vanilla.ts
+todo-list/
+├── backend/
+│   ├── database/
+│   │   └── my_e-todo.sql        # schéma de la base
+│   └── src/
+│       ├── index.ts             # point d'entrée du serveur
+│       ├── route/todo.ts        # routes de l'API
+│       └── BD/bd.ts             # connexion et requêtes SQL
+├── frontend/
+│   ├── index.html
+│   ├── css/                     # style.css, responsive.css
+│   └── src/vanilla.ts           # logique de l'interface
+├── docs/
+├── ROADMAP.md
+├── CHANGELOG.md
+└── README.md
 ```
-
-## Requirements
-
-- Node.js and npm
-- MySQL 8 (or MariaDB)
 
 ## Installation
 
-### 1. Database
+### 1. Base de données
 
 ```bash
-sudo mysql < my_e-todo.sql
+sudo mysql < backend/database/my_e-todo.sql
 ```
 
-This creates the database `todo` and the table `todos`.
-The file can be imported only once: a second import fails because the table already exists.
+Le script crée la base `todo` et la table `todos`. Il peut être relancé sans erreur.
 
-Create the user that the API uses:
+Crée ensuite l'utilisateur utilisé par l'API :
 
 ```sql
 CREATE USER IF NOT EXISTS 'todo_user'@'localhost' IDENTIFIED BY '';
@@ -45,7 +69,7 @@ GRANT ALL PRIVILEGES ON todo.* TO 'todo_user'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-The user has no password. This is acceptable for a local project only.
+Cet utilisateur n'a pas de mot de passe : c'est acceptable pour un usage local uniquement.
 
 ### 2. API
 
@@ -56,8 +80,7 @@ npx tsc
 node dist/index.js
 ```
 
-The API listens on `http://localhost:3000`.
-Always start it from the `backend/` folder.
+L'API écoute sur `http://localhost:3000`. Le port peut être changé avec la variable d'environnement `PORT`.
 
 ### 3. Front-end
 
@@ -67,80 +90,123 @@ npm install
 npx tsc
 ```
 
-Then open `frontend/index.html` in a browser. The API must be running.
-`npx tsc` is required: the page loads the compiled files from `frontend/dist/`, which are not stored in git.
+Ouvre ensuite `frontend/index.html` dans un navigateur, l'API étant lancée.
 
-## Database schema
+L'étape `npx tsc` est obligatoire : la page charge `frontend/dist/vanilla.js`, qui n'est pas versionné.
 
-Database: `todo`
+## Utilisation
 
-Table `todos`:
+1. Saisis un titre dans le champ, puis clique sur **add** pour créer une tâche.
+2. Clique sur **Delete** à côté d'une tâche pour la supprimer.
+3. En cas d'erreur (API arrêtée, base inaccessible), un message s'affiche sous le champ.
 
-| Field | Type | Constraints |
+## Base de données
+
+Base : `todo`
+
+Table `todos` :
+
+| Champ | Type | Contraintes |
 |---|---|---|
-| id | INT | primary key, auto-increment |
-| title | VARCHAR(255) | not null |
+| `id` | INT | clé primaire, auto-incrément |
+| `title` | VARCHAR(255) | non nul |
 
 ## API
 
-Base URL: `http://localhost:3000`
-All bodies are JSON. No authentication is required for now.
+URL de base : `http://localhost:3000`. Les corps de requête et de réponse sont en JSON. Pas d'authentification dans cette version.
 
-| Method | Path | Body | Success | Description |
+| Méthode | Route | Corps | Succès | Description |
 |---|---|---|---|---|
-| GET | `/todo` | none | `200` | List all tasks |
-| GET | `/todo/:id` | none | `200` | Get one task |
-| POST | `/todo` | `{ "title": "..." }` | `201` | Create a task |
-| PUT | `/todo/:id` | `{ "title": "..." }` | `200` | Update a task |
-| DELETE | `/todo/:id` | none | `200` | Delete a task |
+| GET | `/todos` | aucun | 200 | Liste toutes les tâches |
+| GET | `/todos/:id` | aucun | 200 | Renvoie la tâche (tableau vide si l'id n'existe pas) |
+| POST | `/todos` | `{ "title": "..." }` | 201 | Crée une tâche |
+| PUT | `/todos/:id` | `{ "title": "..." }` | 200 | Modifie le titre |
+| DELETE | `/todos/:id` | aucun | 200 | Supprime la tâche (404 si introuvable) |
 
-Server errors answer with status `500` and `{ "message": "Erreur serveur" }`.
+En cas d'erreur serveur, l'API répond avec le statut 500 et `{ "message": "Erreur serveur" }`.
 
-### Example
+### Exemples
 
-Create a task:
+Créer une tâche :
 
 ```bash
-curl -X POST http://localhost:3000/todo \
+curl -X POST http://localhost:3000/todos \
   -H "Content-Type: application/json" \
-  -d '{"title":"Learn TypeScript"}'
+  -d '{"title":"Apprendre TypeScript"}'
 ```
 
-Response (`201`):
+Réponse (201) :
 
 ```json
 { "message": "Tache cree", "id": 1 }
 ```
 
-List the tasks:
+Lister les tâches :
 
 ```bash
-curl http://localhost:3000/todo
+curl http://localhost:3000/todos
 ```
 
-Response (`200`):
+Réponse (200) :
 
 ```json
-[{ "id": 1, "title": "Learn TypeScript" }]
+[{ "id": 1, "title": "Apprendre TypeScript" }]
+```
+
+Modifier une tâche :
+
+```bash
+curl -X PUT http://localhost:3000/todos/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Apprendre Express"}'
+```
+
+Supprimer une tâche :
+
+```bash
+curl -X DELETE http://localhost:3000/todos/1
 ```
 
 ## Configuration
 
-The connection settings (host, port, user, database) are written in `backend/src/BD/bd.ts`.
-The file `backend/.env` contains the same values for a future version, but the code does not read it yet.
+Dans cette version, les paramètres de connexion MySQL sont écrits dans `backend/src/BD/bd.ts` :
 
-| Variable | Role | Value |
+| Paramètre | Valeur |
+|---|---|
+| Hôte | `localhost` |
+| Port | `3306` |
+| Utilisateur | `todo_user` |
+| Mot de passe | aucun |
+| Base | `todo` |
+
+Seul le port de l'API est configurable (`PORT`, 3000 par défaut).
+
+## Limites connues
+
+- Pas de validation du titre côté API (un titre vide est accepté).
+- `GET` et `PUT` sur un id inexistant ne renvoient pas de 404.
+- La modification n'est pas disponible dans l'interface.
+- Pas de statut « fait / à faire ».
+- Pas d'authentification ni de comptes utilisateurs.
+- Le CORS est ouvert à toutes les origines : usage local uniquement.
+- Identifiants MySQL écrits dans le code, sans mot de passe.
+
+Ces points sont traités dans les versions suivantes : voir [ROADMAP.md](ROADMAP.md).
+
+## Feuille de route
+
+| Version | Contenu | État |
 |---|---|---|
-| MYSQL_HOST | database host | `localhost` |
-| MYSQL_PORT | database port | `3306` |
-| MYSQL_USER | database user | `todo_user` |
-| MYSQL_PASSWORD | database password | empty |
-| MYSQL_DATABASE | database name | `todo` |
-| PORT | API port | `3000` |
-| JWT_SECRET | reserved for authentication | `un_secret_de_test` |
+| v1.0.0 | API REST, liste, ajout et suppression dans l'interface | Livré |
+| v1.1.0 | Validation, variables d'environnement, statut « fait » | Prévu |
+| v1.2.0 | Interface complète (modification, case à cocher) | Prévu |
+| v2.0.0 | Authentification | Prévu |
+| v2.1.0 | Sécurité | Prévu |
+| v2.2.0 | Docker | Prévu |
 
-## Known limitations
+Détail dans [ROADMAP.md](ROADMAP.md).
 
-- No `user` table, no registration, no login.
-- The database and table names differ from the project subject (`my_e-todo`, `user`, `todo`).
-- The front-end does not use React.
+
+## Auteur
+
+Anthony Turpin · [GitHub](https://github.com/AnthonyTurpinDev) · [LinkedIn](https://www.linkedin.com/in/anthony-turpin-16918a269)
