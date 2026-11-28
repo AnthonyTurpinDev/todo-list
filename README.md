@@ -2,17 +2,16 @@
 
 Application de liste de tâches : front TypeScript, API REST Express, base de données MySQL.
 
-**Version actuelle : v1.0.0** · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
+**Version actuelle : v1.0.0** · [Changelog](CHANGELOG.md)
 
-<!-- Ajouter ici une capture d'écran quand elle existe :
 ![Aperçu de l'application](docs/screenshot.png)
--->
 
 ## Fonctionnalités
 
 - Afficher la liste des tâches
 - Ajouter une tâche
 - Supprimer une tâche
+- Affichage adapté aux petits écrans
 - API : lecture, création, modification et suppression de tâches
 
 La modification d'une tâche est disponible dans l'API, pas encore dans l'interface.
@@ -46,7 +45,6 @@ todo-list/
 │   ├── css/                     # style.css, responsive.css
 │   └── src/vanilla.ts           # logique de l'interface
 ├── docs/
-├── ROADMAP.md
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -92,7 +90,7 @@ npx tsc
 
 Ouvre ensuite `frontend/index.html` dans un navigateur, l'API étant lancée.
 
-L'étape `npx tsc` est obligatoire : la page charge `frontend/dist/vanilla.js`, qui n'est pas versionné.
+> `npx tsc` est obligatoire : la page charge `frontend/dist/vanilla.js`, qui n'est pas versionné.
 
 ## Utilisation
 
@@ -113,7 +111,7 @@ Table `todos` :
 
 ## API
 
-URL de base : `http://localhost:3000`. Les corps de requête et de réponse sont en JSON. Pas d'authentification dans cette version.
+URL de base : `http://localhost:3000`. Corps de requête et de réponse en JSON. Pas d'authentification dans cette version.
 
 | Méthode | Route | Corps | Succès | Description |
 |---|---|---|---|---|
@@ -191,9 +189,7 @@ Seul le port de l'API est configurable (`PORT`, 3000 par défaut).
 - Le CORS est ouvert à toutes les origines : usage local uniquement.
 - Identifiants MySQL écrits dans le code, sans mot de passe.
 
-Ces points sont traités dans les versions suivantes : voir [ROADMAP.md](ROADMAP.md).
-
-## Feuille de route
+## Versions prévues
 
 | Version | Contenu | État |
 |---|---|---|
@@ -203,9 +199,6 @@ Ces points sont traités dans les versions suivantes : voir [ROADMAP.md](ROADMAP
 | v2.0.0 | Authentification | Prévu |
 | v2.1.0 | Sécurité | Prévu |
 | v2.2.0 | Docker | Prévu |
-
-Détail dans [ROADMAP.md](ROADMAP.md).
-
 
 ## Auteur
 
